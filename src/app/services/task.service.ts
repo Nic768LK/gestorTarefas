@@ -19,6 +19,7 @@ export class TaskService {
         return task;
     }
     addTask(task: Task): void {
+        task.id = this.tasks.length + 1;
         this.tasks.push(task);
         this.saveToLocalStorage();
     }
@@ -50,4 +51,4 @@ export class TaskService {
 
         return JSON.parse(tasksJson);
     
-}
+}}
