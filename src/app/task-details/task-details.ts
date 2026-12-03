@@ -1,48 +1,45 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Task } from '../models/task';
 import { TaskService } from '../services/task.service';
+import { Task } from '../models/task';
 import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [FormsModule],
   selector: 'app-task-details',
-  styleUrl: './task-details.css',
+  imports: [FormsModule],
   templateUrl: './task-details.html',
+  styleUrls: ['./task-details.css']
 })
 export class TaskDetails {
 
+  constructor(private router: Router, private route: ActivatedRoute, private taskService: TaskService) { }
+
   task?: Task;
 
-  constructor(private router: Router, private route: ActivatedRoute, private taskService: TaskService) {}
-  
   ngOnInit() {
-
     let id = this.route.snapshot.paramMap.get('id');
 
-    if (id === null) {
+    if (id === null)
       this.navigateBack();
-}
-else {
-  this.task = this.taskService.getById(+id);
 
-  if (this.task === undefined) {
-    this.navigateBack();
-    }
+    this.task = this.taskService.getById(+id!);
+
+    if (this.task === undefined)
+      this.navigateBack();
   }
- }
 
- save() {
-  this.taskService.updateTask();
+  updateTask() {
+    this.taskService.saveToLocalStorage();
 
-  this.navigateBack();
- }
+    this.navigateBack();
+  }
 
- cancel() {
-  this.navigateBack();
- }
+  cancel() {
+    this.navigateBack();
+  }
 
- private navigateBack() {
-  this.router.navigate(['/tasks']), {relativeTo: this.route};
-}
+  private navigateBack(): void {
+    this.router.navigate(['/taskList'], { relativeTo: this.route });
+  }
+  
 }

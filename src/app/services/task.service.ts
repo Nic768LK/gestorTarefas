@@ -1,54 +1,64 @@
-import { Service } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Task } from '../models/task';
 
-@Service()
+@Injectable({
+  providedIn: 'root'
+})
 export class TaskService {
 
-    constructor() { }
+  constructor() { }
 
+  private tasks: Array<Task> = [];
 
-    private tasks: Array<Task> = [];
+  getTasks(): Array<Task> {
 
-    getTasks(): Array<Task> {
-        this.tasks = this.getFromLocalStorage();
+    this.tasks = this.getFromLocalStorage();
 
-        return this.tasks;
+    return this.tasks;
+  }
+
+  getById(id: number): Task | undefined {
+
+    const taskFound = this.tasks.find(c => c.id == id);
+
+    return taskFound;
+  }
+
+  addTask(task: Task): void {
+
+    task.id = this.tasks.length + 1;
+
+    this.tasks.push(task);
+
+    this.saveToLocalStorage();
+  }
+
+  updateTask(task: Task): void {
+    this.saveToLocalStorage();   
+  }
+
+  removeTask(task: Task): void {
+    const index: number = this.tasks.indexOf(task);
+
+    if (index !== -1) {
+      this.tasks.splice(index, 1);
     }
-    getById(id: number): Task | undefined {
-        const task = this.tasks.find(c => c.id === id);
-        return task;
-    }
-    addTask(task: Task): void {
-        task.id = this.tasks.length + 1;
-        this.tasks.push(task);
-        this.saveToLocalStorage();
-    }
-    updateTask() {
-        this.saveToLocalStorage();
-    }
-    removeTask(task: Task): void {
-        const index = this.tasks.indexOf(task);
-        if (index !== -1) {
-            this.tasks.splice(index, 1);
 
-            this.saveToLocalStorage();
-        }
-        
-    }
+    this.saveToLocalStorage();
+  }
 
-    private saveToLocalStorage() {
-        const tasksJson = JSON.stringify(this.tasks);
-        localStorage.setItem('tasks', tasksJson);
-    }
+  public saveToLocalStorage() {
+    const tasksjson = JSON.stringify(this.tasks);
 
-    private getFromLocalStorage(): Array<Task> {
+    localStorage.setItem('tasks', tasksjson);
+  }
 
-        const tasksJson = localStorage.getItem('tasks');
+  private getFromLocalStorage(): Array<Task> {
+    const tasksjson = localStorage.getItem('tasks');
 
-        if (!tasksJson) {
-            return new Array<Task>();
-        }
+    if (!tasksjson)
+      return new Array<Task>();
 
-        return JSON.parse(tasksJson);
-    
-}}
+    return JSON.parse(tasksjson);
+  }
+}
